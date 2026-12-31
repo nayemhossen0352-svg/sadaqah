@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আল-মারকাযুল ইসলামী আস-সালাফী | মসজিদ ও মাদ্রাসা কমপ্লেক্স ও ম্যানেজমেন্ট সিস্টেম</title>
+
+    <!-- Google Fonts: Anek Bangla & Hind Siliguri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heading: ['"Anek Bangla"', 'sans-serif'],
+                        body: ['"Hind Siliguri"', 'sans-serif'],
+                    },
+                    colors: {
+                        royalNavy: '#071952',
+                        deepNavy: '#0B2447',
+                        deepEmerald: '#0F3D3E',
+                        islamicGold: '#D4AF37',
+                        goldLight: '#F4DF8D',
+                        brandTeal: '#14B8A6',
+                        bkashPink: '#E2136E',
+                        nagadOrange: '#F7941D',
+                        nagadRed: '#ED1C24',
+                        rocketPurple: '#8C3494',
+                        ibGreen: '#006A4E',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'SolaimanLipi', 'Noto Sans Bengali', sans-serif;
+            background-color: #071952;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(212, 175, 55, 0.22) 0%, transparent 40%),
+                radial-gradient(circle at 88% 18%, rgba(20, 184, 166, 0.20) 0%, transparent 42%),
+                radial-gradient(circle at 50% 62%, rgba(15, 61, 62, 0.55) 0%, transparent 55%),
+                radial-gradient(circle at 82% 90%, rgba(212, 175, 55, 0.16) 0%, transparent 38%),
+                linear-gradient(155deg, #071952 0%, #0B2447 45%, #0F3D3E 100%);
+            background-attachment: fixed;
+            color: #F8FAFC;
+            min-height: 100vh;
+            position: relative;
+            transition: background 0.35s ease, color 0.35s ease;
+        }
+        body.light-mode {
+            background-color: #F1F5F9;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(212, 175, 55, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 88% 18%, rgba(20, 184, 166, 0.14) 0%, transparent 42%),
+                linear-gradient(155deg, #EBF3FA 0%, #F8FAFC 50%, #E6F4F1 100%);
+            color: #0F172A;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.08;
+            background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-width='1'%3E%3Cpath d='M40 4 L49 23 L69 23 L53 35 L59 55 L40 43 L21 55 L27 35 L11 23 L31 23 Z' opacity='0.6'/%3E%3Cpath d='M40 16 L46 28 L58 28 L48 36 L52 48 L40 40 L28 48 L32 36 L22 28 L34 28 Z'/%3E%3Ccircle cx='40' cy='40' r='36' stroke-dasharray='4 4' opacity='0.45'/%3E%3C/g%3E%3C/svg%3E");
+            background-size: 80px 80px;
+        }
+        body.light-mode::before { opacity: 0.055; }
+        h1, h2, h3, h4, .font-heading { font-family: 'Anek Bangla', 'Hind Siliguri', sans-serif; }
+        .luxe-card {
+            background: rgba(255, 255, 255, 0.97);
+            color: #0F172A;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            box-shadow: 0 20px 45px -15px rgba(3, 10, 34, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        body.light-mode .luxe-card {
+            background: #FFFFFF;
+            box-shadow: 0 12px 30px -10px rgba(7, 25, 82, 0.12), 0 0 0 1px rgba(212, 175, 55, 0.22);
+        }
+        .luxe-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 24px 50px -15px rgba(3, 10, 34, 0.6), 0 0 20px -6px rgba(212, 175, 55, 0.32);
+        }
+        .glass-hero {
+            background: linear-gradient(145deg, rgba(11, 36, 71, 0.80), rgba(15, 61, 62, 0.76));
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 175, 55, 0.38);
+            box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.5);
+        }
+        body.light-mode .glass-hero {
+            background: linear-gradient(145deg, #071952 0%, #0F3D3E 100%);
+            color: #FFFFFF;
+        }
+        .sticky-nav {
+            background: rgba(7, 25, 82, 0.84);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.32);
+        }
+        body.light-mode .sticky-nav {
+            background: rgba(255, 255, 255, 0.90);
+            border-bottom: 1px solid rgba(7, 25, 82, 0.12);
+        }
+        .nav-tab { transition: all 0.2s ease; }
+        .nav-tab.active {
+            background: linear-gradient(135deg, #D4AF37 0%, #F4DF8D 100%);
+            color: #071952 !important;
+            font-weight: 700;
+            box-shadow: 0 4px 14px rgba(212, 175, 55, 0.4);
+        }
+        body.light-mode .nav-tab:not(.active) { color: #1E293B; }
+        body.light-mode .nav-tab:not(.active):hover { background: rgba(7, 25, 82, 0.08); }
+        .waqf-bar-fill {
+            transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+            background: linear-gradient(90deg, #D4AF37 0%, #EAB308 35%, #14B8A6 100%);
+            box-shadow: 0 0 14px rgba(20, 184, 166, 0.45);
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #D4AF37 0%, #F4DF8D 50%, #D4AF37 100%);
+            background-size: 200% auto;
+            color: #071952;
+            transition: background-position 0.35s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .gold-btn:hover {
+            background-position: right center;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px -6px rgba(212, 175, 55, 0.5);
+        }
+        .tab-pane { display: none; animation: fadeUp 0.3s ease forwards; }
+        .tab-pane.active { display: block; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        #toast { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease; }
+        #toast.show { transform: translate(-50%, 0); opacity: 1; }
+        #toast.hide { transform: translate(-50%, 28px); opacity: 0; pointer-events: none; }
+        .share-chip.active { background: #071952; color: #F4DF8D; border-color: #D4AF37; }
+        .section-title-text { color: #FFFFFF; }
+        body.light-mode .section-title-text { color: #071952; }
+        .section-sub-text { color: #CBD5E1; }
+        body.light-mode .section-sub-text { color: #475569; }
+        .att-btn { transition: all 0.15s ease; }
+        .att-btn.present-active { background: #059669; color: #FFFFFF; border-color: #059669; box-shadow: 0 4px 10px rgba(5, 150, 105, 0.35); }
+        .att-btn.absent-active { background: #E11D48; color: #FFFFFF; border-color: #E11D48; box-shadow: 0 4px 10px rgba(225, 29, 72, 0.35); }
+        .att-btn.leave-active { background: #D97706; color: #FFFFFF; border-color: #D97706; box-shadow: 0 4px 10px rgba(217, 119, 6, 0.35); }
+    </style>
+</head>
+<body class="antialiased selection:bg-islamicGold selection:text-royalNavy">
+
+    <div class="relative z-10 min-h-screen flex flex-col">
+        <!-- Sticky Top Navigation Bar -->
+        <header class="sticky top-0 z-40 sticky-nav">
+            <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+                <button onclick="switchTab('home')" class="flex items-center gap-2.5 text-left">
+                    <span class="w-9 h-9 rounded-full bg-white flex items-center justify-center shadow ring-2 ring-islamicGold/70 flex-shrink-0">
+                        <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none">
+                            <path d="M32 9L19 24H45L32 9Z" fill="#071952"/>
+                            <rect x="20" y="24" width="24" height="26" fill="#0F3D3E"/>
+                            <path d="M27 50V39C27 36.2 29.2 34 32 34C34.8 34 37 36.2 37 39V50H27Z" fill="#D4AF37"/>
+                        </svg>
+                    </span>
+                    <div class="leading-tight hidden sm:block">
+                        <p class="font-heading font-bold text-sm md:text-base text-goldLight">আল-মারকাযুল ইসলামী আস-সালাফী</p>
+                        <p id="syncStatusText" class="text-[11px] text-emerald-300">Supabase যুক্ত হচ্ছে...</p>
+                    </div>
+                </button>
+
+                <nav class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto max-w-full py-0.5 order-3 lg:order-2 w-full lg:w-auto justify-center">
+                    <button data-tab="home" onclick="switchTab('home')" class="nav-tab active px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-slate-100 hover:bg-white/15 whitespace-nowrap">হোম ও ওয়াকফ</button>
+                    <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-tab px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-slate-100 hover:bg-white/15 whitespace-nowrap">ড্যাশবোর্ড</button>
+                    <button data-tab="students" onclick="switchTab('students')" class="nav-tab px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-slate-100 hover:bg-white/15 whitespace-nowrap">ছাত্র-ছাত্রী</button>
+                    <button data-tab="attendance" onclick="switchTab('attendance')" class="nav-tab px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-slate-100 hover:bg-white/15 whitespace-nowrap">রোল কল (হাজিরা)</button>
+                </nav>
+
+                <button id="themeToggleBtn" onclick="toggleTheme()" class="order-2 lg:order-3 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-islamicGold/40 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition whitespace-nowrap">
+                    <span id="themeIcon">☀️</span>
+                    <span id="themeLabel" class="hidden sm:inline">লাইট মোড</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <main class="max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 flex-grow">
+            <!-- TAB 1: হোম ও ওয়াকফ -->
+            <section id="tab-home" class="tab-pane active space-y-8 sm:space-y-10">
+                <div class="glass-hero rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-10 text-center relative overflow-hidden">
+                    <div class="flex flex-col md:flex-row items-center justify-center gap-5 md:gap-7 relative z-10">
+                        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white p-1.5 shadow-2xl ring-4 ring-islamicGold/80 flex-shrink-0">
+                            <svg class="w-full h-full" viewBox="0 0 120 120" fill="none">
+                                <circle cx="60" cy="60" r="56" fill="#F8FAFC" stroke="#006A4E" stroke-width="3"/>
+                                <circle cx="60" cy="60" r="49" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-dasharray="4 2.5"/>
+                                <rect x="26" y="46" width="8" height="44" rx="1.5" fill="#0F3D3E"/>
+                                <path d="M30 34L35 46H25L30 34Z" fill="#D4AF37"/>
+                                <rect x="86" y="46" width="8" height="44" rx="1.5" fill="#0F3D3E"/>
+                                <path d="M90 34L95 46H85L90 34Z" fill="#D4AF37"/>
+                                <path d="M60 22V28" stroke="#D4AF37" stroke-width="3" stroke-linecap="round"/>
+                                <circle cx="60" cy="21" r="2.5" fill="#D4AF37"/>
+                                <path d="M36 58C36 42 48 28 60 28C72 28 84 42 84 58H36Z" fill="#071952"/>
+                                <rect x="36" y="58" width="48" height="32" fill="#0B2447"/>
+                                <path d="M51 90V72C51 67 55 63 60 63C65 63 69 67 69 72V90H51Z" fill="#FFFFFF"/>
+                                <rect x="20" y="90" width="80" height="5" rx="2.5" fill="#006A4E"/>
+                                <path d="M40 99Q60 94 80 99" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div class="hidden md:block h-24 w-[2px] bg-gradient-to-b from-transparent via-islamicGold to-transparent"></div>
+                        <div class="text-center md:text-left">
+                            <span class="inline-block text-xs sm:text-sm font-semibold text-goldLight bg-islamicGold/15 border border-islamicGold/35 px-3.5 py-0.5 rounded-full mb-2">সদকায়ে জারিয়াহ • ওয়াকফ প্রকল্প</span>
+                            <h1 class="font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight">আল-মারকাযুল ইসলামী আস-সালাফী</h1>
+                            <p class="text-base sm:text-xl text-teal-200 font-semibold mt-1">মসজিদ ও মাদ্রাসা কমপ্লেক্স খাগড়াছড়ি</p>
+                        </div>
+                    </div>
+
+                    <div class="max-w-3xl mx-auto mt-7 pt-6 border-t border-white/15 relative z-10">
+                        <h2 class="font-heading text-2xl sm:text-3xl md:text-[2.1rem] font-bold leading-relaxed text-white">
+                            আপনার একটি <span class="inline-block bg-white text-royalNavy font-extrabold px-4 py-0.5 rounded-xl shadow-lg ring-2 ring-islamicGold/60 mx-1 my-1">ওয়াকফ শেয়ার</span> হতে পারে আগামী প্রজন্মের হেদায়াতের একটি মাধ্যম।
+                        </h2>
+                        <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+                            <button onclick="openWaqfModal()" class="gold-btn px-6 py-3 rounded-full font-bold text-sm sm:text-base shadow-xl">ওয়াকফ শেয়ার হিসাব করুন</button>
+                            <button onclick="switchTab('attendance')" class="px-6 py-3 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/30 font-semibold text-sm sm:text-base transition">✅ আজকের রোল কল ডাকুন</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Summary Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div onclick="switchTab('students')" class="luxe-card cursor-pointer rounded-2xl p-5 flex items-center gap-4 border-l-4 border-l-royalNavy">
+                        <div>
+                            <p class="text-xs font-bold text-slate-500">মোট ছাত্র-ছাত্রী (লাইভ)</p>
+                            <p id="homeTotalStudents" class="font-heading text-3xl font-extrabold text-royalNavy">০ জন</p>
+                        </div>
+                    </div>
+                    <div onclick="switchTab('attendance')" class="luxe-card cursor-pointer rounded-2xl p-5 flex items-center gap-4 border-l-4 border-l-emerald-600">
+                        <div>
+                            <p class="text-xs font-bold text-slate-500">আজকের উপস্থিত</p>
+                            <p id="homePresentToday" class="font-heading text-3xl font-extrabold text-emerald-700">০ জন</p>
+                        </div>
+                    </div>
+                    <div onclick="openWaqfModal()" class="luxe-card cursor-pointer rounded-2xl p-5 flex items-center gap-4 border-l-4 border-l-islamicGold">
+                        <div>
+                            <p class="text-xs font-bold text-slate-500">ওয়াকফ শেয়ার</p>
+                            <p class="font-heading text-3xl font-extrabold text-amber-700">১৪০ / ১০০০</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Waqf Progress -->
+                <div class="luxe-card rounded-3xl p-6 sm:p-8">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                        <div>
+                            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-0.5 rounded-full">ওয়াকফ শেয়ার স্ট্যাটাস</span>
+                            <h2 class="font-heading text-2xl sm:text-3xl font-extrabold text-royalNavy mt-2">মোট ওয়াকফ শেয়ার: ১০০০ টি</h2>
+                        </div>
+                        <div class="inline-flex items-center justify-center bg-gradient-to-r from-royalNavy to-deepEmerald text-goldLight font-heading text-lg sm:text-xl font-extrabold px-6 py-2 rounded-full shadow border border-islamicGold/60">প্রতি শেয়ার ১০,০০০ ৳</div>
+                    </div>
+                    <div class="w-full h-6 bg-slate-200 rounded-full overflow-hidden p-1 shadow-inner border border-slate-300/60">
+                        <div id="waqfProgressBar" class="waqf-bar-fill h-full rounded-full" style="width: 14%;"></div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-3 mt-4 text-base sm:text-lg font-extrabold">
+                        <div class="flex items-center gap-2 text-emerald-700"><span class="w-3 h-3 rounded-full bg-emerald-500"></span><span>নিয়েছেন: ১৪০ টি (১৪%)</span></div>
+                        <div class="flex items-center gap-2 text-rose-600"><span class="w-3 h-3 rounded-full bg-rose-500"></span><span>অবশিষ্ট: ৮৬০ টি</span></div>
+                    </div>
+                </div>
+
+                <!-- Payment Cards -->
+                <div class="luxe-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center gap-6">
+                    <div class="flex-1 text-center md:text-left space-y-2">
+                        <p class="text-sm sm:text-base font-bold text-slate-700">Islami Bank — Account Head: <span class="text-royalNavy">Al Markazul Islami As Salafi Khagrachari</span></p>
+                        <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
+                            <span class="font-heading text-2xl sm:text-3xl font-extrabold text-royalNavy tracking-wider select-all">20503010202008305</span>
+                            <button onclick="copyText('20503010202008305', 'ব্যাংক একাউন্ট নম্বর কপি করা হয়েছে!')" class="px-4 py-1.5 rounded-lg bg-ibGreen hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow transition">কপি করুন</button>
+                        </div>
+                        <p class="text-xs sm:text-sm font-semibold text-slate-600">Khagrachari Branch · Routing No: <strong class="text-royalNavy">1254-60075</strong></p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                    <div class="luxe-card rounded-3xl p-6 text-center border-t-4 border-t-bkashPink">
+                        <p class="font-heading text-xl font-extrabold text-bkashPink">বিকাশ (পার্সোনাল)</p>
+                        <p class="font-heading text-2xl font-extrabold text-royalNavy my-2">01554-000022</p>
+                        <button onclick="copyText('01554000022', 'বিকাশ নম্বর কপি করা হয়েছে!')" class="w-full py-2.5 rounded-xl bg-bkashPink text-white font-bold text-sm">নম্বর কপি করুন</button>
+                    </div>
+                    <div class="luxe-card rounded-3xl p-6 text-center border-t-4 border-t-nagadRed">
+                        <p class="font-heading text-xl font-extrabold text-nagadRed">নগদ (পার্সোনাল)</p>
+                        <p class="font-heading text-2xl font-extrabold text-royalNavy my-2">01554-000022</p>
+                        <button onclick="copyText('01554000022', 'নগদ নম্বর কপি করা হয়েছে!')" class="w-full py-2.5 rounded-xl bg-nagadRed text-white font-bold text-sm">নম্বর কপি করুন</button>
+                    </div>
+                    <div class="luxe-card rounded-3xl p-6 text-center border-t-4 border-t-rocketPurple">
+                        <p class="font-heading text-xl font-extrabold text-rocketPurple">রকেট (পার্সোনাল)</p>
+                        <p class="font-heading text-2xl font-extrabold text-royalNavy my-2">01554-000022</p>
+                        <button onclick="copyText('01554000022', 'রকেট নম্বর কপি করা হয়েছে!')" class="w-full py-2.5 rounded-xl bg-rocketPurple text-white font-bold text-sm">নম্বর কপি করুন</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: ড্যাশবোর্ড -->
+            <section id="tab-dashboard" class="tab-pane space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="font-heading text-2xl sm:text-3xl font-extrabold section-title-text">মাদ্রাসা ড্যাশবোর্ড</h2>
+                        <p class="text-sm section-sub-text">আজকের হাজিরা ও বিভাগভিত্তিক ছাত্র-ছাত্রীর সারসংক্ষেপ</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5">
+                        <button onclick="openAddStudentFromDash()" class="gold-btn px-4 py-2.5 rounded-xl font-bold text-sm shadow">+ নতুন ছাত্র ভর্তি করুন</button>
+                        <button onclick="switchTab('attendance')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">রোল কল ডাকুন</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="luxe-card rounded-2xl p-5 border-t-4 border-t-royalNavy text-center">
+                        <p class="text-xs font-bold text-slate-500">মোট ছাত্র-ছাত্রী</p>
+                        <p id="dashTotalStudents" class="font-heading text-3xl sm:text-4xl font-extrabold text-royalNavy mt-1">০ জন</p>
+                    </div>
+                    <div class="luxe-card rounded-2xl p-5 border-t-4 border-t-emerald-600 text-center">
+                        <p class="text-xs font-bold text-slate-500">আজকের উপস্থিত</p>
+                        <p id="dashPresentToday" class="font-heading text-3xl sm:text-4xl font-extrabold text-emerald-600 mt-1">০ জন</p>
+                    </div>
+                    <div class="luxe-card rounded-2xl p-5 border-t-4 border-t-rose-600 text-center">
+                        <p class="text-xs font-bold text-slate-500">আজকের অনুপস্থিত</p>
+                        <p id="dashAbsentToday" class="font-heading text-3xl sm:text-4xl font-extrabold text-rose-600 mt-1">০ জন</p>
+                    </div>
+                    <div class="luxe-card rounded-2xl p-5 border-t-4 border-t-islamicGold text-center">
+                        <p class="text-xs font-bold text-slate-500">মোট বিভাগ</p>
+                        <p class="font-heading text-3xl sm:text-4xl font-extrabold text-amber-700 mt-1">৪ টি</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="luxe-card rounded-3xl p-6 sm:p-7 flex flex-col items-center justify-center">
+                        <h3 class="font-heading text-xl font-bold text-royalNavy mb-4">আজকের হাজিরার শতকরা হার</h3>
+                        <div class="relative w-48 h-48">
+                            <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="50" fill="none" stroke="#E2E8F0" stroke-width="12"/>
+                                <circle id="attendanceRingCircle" cx="60" cy="60" r="50" fill="none" stroke="#059669" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition: stroke-dashoffset 0.8s ease;"/>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="dashPresentPercent" class="font-heading text-3xl font-extrabold text-emerald-700">০%</span>
+                                <span class="text-xs font-bold text-slate-500">উপস্থিত</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-center gap-6 mt-5 text-sm font-bold">
+                            <span class="flex items-center gap-2 text-emerald-700"><span class="w-3 h-3 rounded-full bg-emerald-600"></span>উপস্থিত: <span id="dashPresentLegend">০%</span></span>
+                            <span class="flex items-center gap-2 text-rose-600"><span class="w-3 h-3 rounded-full bg-rose-500"></span>অনুপস্থিত: <span id="dashAbsentLegend">০%</span></span>
+                        </div>
+                    </div>
+
+                    <div class="luxe-card rounded-3xl p-6 sm:p-7">
+                        <h3 class="font-heading text-xl font-bold text-royalNavy mb-5">বিভাগভিত্তিক শিক্ষার্থী সংখ্যা</h3>
+                        <div id="deptBreakdownContainer" class="space-y-4"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: ছাত্র-ছাত্রী -->
+            <section id="tab-students" class="tab-pane space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="font-heading text-2xl sm:text-3xl font-extrabold section-title-text">ছাত্র-ছাত্রী তালিকা ও ভর্তি</h2>
+                        <p class="text-sm section-sub-text">মোট <span id="studentCountSubtitle" class="font-bold text-goldLight">০</span> জন শিক্ষার্থী নিবন্ধিত</p>
+                    </div>
+                    <button onclick="toggleAddStudentForm()" class="gold-btn px-5 py-2.5 rounded-xl font-bold text-sm shadow">+ নতুন ছাত্র যোগ করুন</button>
+                </div>
+
+                <div id="addStudentCard" class="hidden luxe-card rounded-3xl p-6 border-2 border-islamicGold/50">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-heading text-xl font-bold text-royalNavy">নতুন ছাত্র-ছাত্রী ভর্তি ফরম</h3>
+                        <button onclick="toggleAddStudentForm()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
+                    </div>
+                    <form id="addStudentForm" onsubmit="handleAddStudent(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">শিক্ষার্থীর নাম *</label>
+                            <input id="stuName" type="text" required placeholder="যেমন: মুহাম্মাদ আব্দুল্লাহ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">পিতার নাম *</label>
+                            <input id="stuFather" type="text" required placeholder="যেমন: মাওলানা ইবরাহীম" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">রোল নম্বর *</label>
+                            <input id="stuRoll" type="text" required placeholder="যেমন: ১০৯" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">বিভাগ *</label>
+                            <select id="stuDept" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                                <option value="নূরানী বিভাগ">নূরানী বিভাগ</option>
+                                <option value="হিফজ বিভাগ">হিফজ বিভাগ</option>
+                                <option value="কিতাব বিভাগ">কিতাব বিভাগ</option>
+                                <option value="মক্তব বিভাগ">মক্তব বিভাগ</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">মোবাইল নম্বর *</label>
+                            <input id="stuPhone" type="tel" required placeholder="যেমন: 01712-000000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div class="flex items-end">
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-royalNavy hover:bg-deepEmerald text-white font-bold text-sm shadow transition">✓ শিক্ষার্থী সেভ করুন</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="luxe-card rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
+                    <input id="studentSearch" type="text" oninput="renderStudentsTable()" placeholder="নাম, পিতার নাম বা রোল দিয়ে খুঁজুন..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    <select id="studentDeptFilter" onchange="renderStudentsTable()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                        <option value="ALL">সকল বিভাগ</option>
+                        <option value="নূরানী বিভাগ">নূরানী বিভাগ</option>
+                        <option value="হিফজ বিভাগ">হিফজ বিভাগ</option>
+                        <option value="কিতাব বিভাগ">কিতাব বিভাগ</option>
+                        <option value="মক্তব বিভাগ">মক্তব বিভাগ</option>
+                    </select>
+                </div>
+
+                <div class="luxe-card rounded-3xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-royalNavy text-white text-xs sm:text-sm">
+                                <tr>
+                                    <th class="px-4 py-3.5 font-bold">রোল</th>
+                                    <th class="px-4 py-3.5 font-bold">শিক্ষার্থীর নাম</th>
+                                    <th class="px-4 py-3.5 font-bold">পিতার নাম</th>
+                                    <th class="px-4 py-3.5 font-bold">বিভাগ</th>
+                                    <th class="px-4 py-3.5 font-bold">মোবাইল</th>
+                                    <th class="px-4 py-3.5 font-bold text-center">অ্যাকশন</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsTableBody" class="divide-y divide-slate-200 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: রোল কল -->
+            <section id="tab-attendance" class="tab-pane space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="font-heading text-2xl sm:text-3xl font-extrabold section-title-text">দৈনিক রোল কল (হাজিরা)</h2>
+                        <p class="text-sm section-sub-text">তারিখ নির্বাচন করে প্রতিদিনের হাজিরা সংরক্ষণ করুন</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5">
+                        <button onclick="markAllPresent()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">✓ সবাইকে উপস্থিত করুন</button>
+                        <button onclick="saveAttendance()" class="gold-btn px-5 py-2.5 rounded-xl font-bold text-sm shadow">হাজিরা সেভ করুন</button>
+                    </div>
+                </div>
+
+                <div class="luxe-card rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-3">
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <label for="attendanceDate" class="text-sm font-bold text-slate-700 whitespace-nowrap">তারিখ:</label>
+                        <input id="attendanceDate" type="date" onchange="loadAttendanceForDate()" class="flex-1 sm:w-48 px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold">
+                    </div>
+                    <select id="attendanceDeptFilter" onchange="renderAttendanceList()" class="w-full sm:w-52 px-4 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                        <option value="ALL">সকল বিভাগ</option>
+                        <option value="নূরানী বিভাগ">নূরানী বিভাগ</option>
+                        <option value="হিফজ বিভাগ">হিফজ বিভাগ</option>
+                        <option value="কিতাব বিভাগ">কিতাব বিভাগ</option>
+                        <option value="মক্তব বিভাগ">মক্তব বিভাগ</option>
+                    </select>
+                </div>
+
+                <div class="luxe-card rounded-3xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-royalNavy text-white text-xs sm:text-sm">
+                                <tr>
+                                    <th class="px-4 py-3.5 font-bold">রোল</th>
+                                    <th class="px-4 py-3.5 font-bold">শিক্ষার্থীর নাম</th>
+                                    <th class="px-4 py-3.5 font-bold">বিভাগ</th>
+                                    <th class="px-4 py-3.5 font-bold text-center">হাজিরার অবস্থা</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceTableBody" class="divide-y divide-slate-200 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="mt-8 pb-8 px-4 text-center">
+            <p class="font-heading font-bold text-base sm:text-lg section-title-text">রসুলপুর, ২নং পৌর ওয়ার্ড, সবুজবাগ, খাগড়াছড়ি।</p>
+            <p class="text-xs section-sub-text mt-1">© ২০২৬ আল-মারকাযুল ইসলামী আস-সালাফী। সর্বস্বত্ব সংরক্ষিত।</p>
+        </footer>
+    </div>
+
+    <!-- Waqf Modal -->
+    <div id="waqfModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="luxe-card rounded-3xl max-w-md w-full p-6 relative">
+            <button onclick="closeWaqfModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 text-slate-700 font-bold">✕</button>
+            <h3 class="font-heading text-2xl font-extrabold text-royalNavy mb-1">ওয়াকফ শেয়ার হিসাব করুন</h3>
+            <p class="text-sm text-slate-500 mb-4">প্রতিটি ওয়াকফ শেয়ারের মূল্য ১০,০০০ ৳</p>
+            <div class="grid grid-cols-4 gap-2 mb-4">
+                <button type="button" onclick="setShareCount(1)" class="share-chip active py-2 rounded-xl border font-bold text-sm">১ টি</button>
+                <button type="button" onclick="setShareCount(2)" class="share-chip py-2 rounded-xl border font-bold text-sm">২ টি</button>
+                <button type="button" onclick="setShareCount(5)" class="share-chip py-2 rounded-xl border font-bold text-sm">৫ টি</button>
+                <button type="button" onclick="setShareCount(10)" class="share-chip py-2 rounded-xl border font-bold text-sm">১০ টি</button>
+            </div>
+            <div class="flex items-center gap-3 mb-5">
+                <button type="button" onclick="adjustShare(-1)" class="w-11 h-11 rounded-xl bg-slate-100 text-royalNavy font-bold text-xl">−</button>
+                <input id="shareCount" type="number" min="1" max="860" value="1" oninput="updateWaqfTotal()" class="flex-1 text-center font-heading text-2xl font-extrabold text-royalNavy border-2 border-slate-300 rounded-xl py-2">
+                <button type="button" onclick="adjustShare(1)" class="w-11 h-11 rounded-xl bg-slate-100 text-royalNavy font-bold text-xl">+</button>
+            </div>
+            <div class="bg-gradient-to-r from-royalNavy to-deepEmerald text-white rounded-2xl p-4 text-center mb-4">
+                <p class="text-xs font-semibold text-goldLight">সর্বমোট অনুদানের পরিমাণ</p>
+                <p id="waqfTotalDisplay" class="font-heading text-3xl font-extrabold mt-1">১০,০০০ ৳</p>
+            </div>
+            <button type="button" onclick="copyBookingSummary()" class="w-full gold-btn py-3 rounded-xl font-bold text-sm shadow">বুকিং তথ্য কপি করুন</button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hide fixed bottom-6 left-1/2 z-50 bg-royalNavy text-white px-6 py-3 rounded-full shadow-2xl border border-islamicGold/70 flex items-center gap-2 text-sm font-bold">
+        <span id="toastMessage">সম্পন্ন হয়েছে!</span>
+    </div>
+
+    <script>
+        // ১. Supabase কনফিগারেশন (আপনার তথ্য বসানো আছে)
+        const SUPABASE_URL = 'https://oinhiufginvhlldzeflz.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_Ysi8Pa9mCX28Z9vH3oD3Yg_YD1D3ywW';
+
+        const hasSupabaseConfig =
+            SUPABASE_URL &&
+            SUPABASE_ANON_KEY &&
+            !SUPABASE_URL.includes('YOUR_SUPABASE_URL') &&
+            !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY');
+
+        const sb = hasSupabaseConfig ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+        const STORAGE_STUDENTS = 'almarkazul_students_v1';
+        const STORAGE_ATTENDANCE = 'almarkazul_attendance_v1';
+        const STORAGE_THEME = 'almarkazul_theme_v1';
+        const DEPARTMENTS = ['নূরানী বিভাগ', 'হিফজ বিভাগ', 'কিতাব বিভাগ', 'মক্তব বিভাগ'];
+
+        const DEFAULT_STUDENTS = [
+            { id: 's1', roll: '১০১', name: 'মুহাম্মাদ আব্দুল্লাহ', father: 'মাওলানা ইবরাহীম', dept: 'হিফজ বিভাগ', phone: '01712-112233' },
+            { id: 's2', roll: '১০২', name: 'আহমাদুল্লাহ তাকী', father: 'মো: রফিকুল ইসলাম', dept: 'হিফজ বিভাগ', phone: '01815-223344' },
+            { id: 's3', roll: '১০৩', name: 'উমর ফারুক', father: 'হাফেজ সাইফুল ইসলাম', dept: 'কিতাব বিভাগ', phone: '01911-334455' },
+            { id: 's4', roll: '১০৪', name: 'সাঈদ বিন যায়েদ', father: 'মো: কামরুল হাসান', dept: 'কিতাব বিভাগ', phone: '01718-445566' },
+            { id: 's5', roll: '১০৫', name: 'তালহা জুবায়ের', father: 'মো: নূরুল আলম', dept: 'নূরানী বিভাগ', phone: '01614-556677' },
+            { id: 's6', roll: '১০৬', name: 'সাদিকুর রহমান', father: 'মো: আবুল কালাম', dept: 'নূরানী বিভাগ', phone: '01720-667788' },
+            { id: 's7', roll: '১০৭', name: 'ফাতেমা তুয যাহরা', father: 'মো: মিজানুর রহমান', dept: 'মক্তব বিভাগ', phone: '01822-778899' },
+            { id: 's8', roll: '১০৮', name: 'আয়েশা সিদ্দিকা', father: 'মো: জাহাঙ্গীর আলম', dept: 'মক্তব বিভাগ', phone: '01755-889900' }
+        ];
+
+        let students = [];
+        let attendanceRecords = {};
+        let draftAttendance = {};
+
+        function toBn(num) {
+            const bn = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+            return String(num).replace(/\d/g, d => bn[d]);
+        }
+        function getTodayStr() {
+            const d = new Date();
+            const offset = d.getTimezoneOffset() * 60000;
+            return new Date(d.getTime() - offset).toISOString().split('T')[0];
+        }
+        function setSyncStatus(text, isOnline = false) {
+            const el = document.getElementById('syncStatusText');
+            el.innerText = text;
+            el.className = `text-[11px] ${isOnline ? 'text-emerald-300' : 'text-amber-300'}`;
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').innerText = msg;
+            toast.classList.remove('hide');
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+                toast.classList.add('hide');
+            }, 2600);
+        }
+
+        function copyText(text, message) {
+            navigator.clipboard?.writeText(text).catch(() => {});
+            showToast(message);
+        }
+
+        function applyTheme(mode) {
+            const isLight = mode === 'light';
+            document.body.classList.toggle('light-mode', isLight);
+            document.getElementById('themeIcon').innerText = isLight ? '🌙' : '☀️';
+            document.getElementById('themeLabel').innerText = isLight ? 'ডার্ক মোড' : 'লাইট মোড';
+            localStorage.setItem(STORAGE_THEME, mode);
+        }
+        function toggleTheme() {
+            applyTheme(document.body.classList.contains('light-mode') ? 'dark' : 'light');
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tabName));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            refreshAllViews();
+        }
+
+        function saveLocalBackup() {
+            localStorage.setItem(STORAGE_STUDENTS, JSON.stringify(students));
+            localStorage.setItem(STORAGE_ATTENDANCE, JSON.stringify(attendanceRecords));
+        }
+
+        async function initData() {
+            document.getElementById('attendanceDate').value = getTodayStr();
+            applyTheme(localStorage.getItem(STORAGE_THEME) || 'dark');
+
+            students = JSON.parse(localStorage.getItem(STORAGE_STUDENTS) || 'null') || [...DEFAULT_STUDENTS];
+            attendanceRecords = JSON.parse(localStorage.getItem(STORAGE_ATTENDANCE) || '{}');
+
+            if (!sb) {
+                setSyncStatus('অফলাইন মোড', false);
+                loadAttendanceForDate(true);
+                refreshAllViews();
+                return;
+            }
+
+            try {
+                const { data: stuData, error: stuErr } = await sb
+                    .from('students')
+                    .select('*')
+                    .order('roll', { ascending: true });
+
+                if (stuErr) throw stuErr;
+
+                if (!stuData || stuData.length === 0) {
+                    await sb.from('students').upsert(DEFAULT_STUDENTS);
+                    students = [...DEFAULT_STUDENTS];
+                } else {
+                    students = stuData;
+                }
+
+                const { data: attData, error: attErr } = await sb
+                    .from('attendance')
+                    .select('att_date, student_id, status');
+
+                if (attErr) throw attErr;
+
+                const grouped = {};
+                (attData || []).forEach(row => {
+                    if (!grouped[row.att_date]) grouped[row.att_date] = {};
+                    grouped[row.att_date][row.student_id] = row.status;
+                });
+                attendanceRecords = grouped;
+
+                saveLocalBackup();
+                setSyncStatus('Supabase লাইভ যুক্ত ✓', true);
+            } catch (err) {
+                console.error(err);
+                setSyncStatus('Supabase সংযোগে সমস্যা (লোকাল)', false);
+            }
+
+            loadAttendanceForDate(true);
+            refreshAllViews();
+        }
+
+        function toggleAddStudentForm() {
+            document.getElementById('addStudentCard').classList.toggle('hidden');
+        }
+        function openAddStudentFromDash() {
+            switchTab('students');
+            document.getElementById('addStudentCard').classList.remove('hidden');
+            document.getElementById('stuName').focus();
+        }
+
+        async function handleAddStudent(e) {
+            e.preventDefault();
+            const newStudent = {
+                id: 's' + Date.now(),
+                name: document.getElementById('stuName').value.trim(),
+                father: document.getElementById('stuFather').value.trim(),
+                roll: document.getElementById('stuRoll').value.trim(),
+                dept: document.getElementById('stuDept').value,
+                phone: document.getElementById('stuPhone').value.trim()
+            };
+
+            students.push(newStudent);
+            saveLocalBackup();
+
+            if (sb) {
+                const { error } = await sb.from('students').insert(newStudent);
+                if (error) {
+                    showToast('লোকালি সেভ হয়েছে, কিন্তু Supabase-এ ত্রুটি!');
+                } else {
+                    showToast('নতুন শিক্ষার্থী Supabase-এ সেভ হয়েছে!');
+                }
+            } else {
+                showToast('নতুন শিক্ষার্থী সেভ হয়েছে!');
+            }
+
+            document.getElementById('addStudentForm').reset();
+            document.getElementById('addStudentCard').classList.add('hidden');
+            refreshAllViews();
+        }
+
+        async function deleteStudent(id) {
+            students = students.filter(s => s.id !== id);
+            delete draftAttendance[id];
+            Object.keys(attendanceRecords).forEach(dt => {
+                if (attendanceRecords[dt]?.[id]) delete attendanceRecords[dt][id];
+            });
+            saveLocalBackup();
+
+            if (sb) {
+                const { error } = await sb.from('students').delete().eq('id', id);
+                if (error) {
+                    showToast('Supabase থেকে ডিলিটে সমস্যা হয়েছে!');
+                } else {
+                    showToast('শিক্ষার্থীর তথ্য মুছে ফেলা হয়েছে।');
+                }
+            } else {
+                showToast('শিক্ষার্থীর তথ্য মুছে ফেলা হয়েছে।');
+            }
+            refreshAllViews();
+        }
+
+        function renderStudentsTable() {
+            const q = (document.getElementById('studentSearch').value || '').toLowerCase();
+            const deptFilter = document.getElementById('studentDeptFilter').value;
+            const tbody = document.getElementById('studentsTableBody');
+
+            const filtered = students.filter(s => {
+                const matchDept = deptFilter === 'ALL' || s.dept === deptFilter;
+                const matchText = s.name.toLowerCase().includes(q) || s.father.toLowerCase().includes(q) || s.roll.toLowerCase().includes(q);
+                return matchDept && matchText;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500 font-semibold">কোনো শিক্ষার্থী পাওয়া যায়নি।</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(s => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="px-4 py-3 font-heading font-bold text-royalNavy">${s.roll}</td>
+                    <td class="px-4 py-3 font-bold text-slate-800">${s.name}</td>
+                    <td class="px-4 py-3 text-slate-600">${s.father}</td>
+                    <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${s.dept}</span></td>
+                    <td class="px-4 py-3 text-slate-700 whitespace-nowrap">${s.phone}</td>
+                    <td class="px-4 py-3 text-center">
+                        <button onclick="deleteStudent('${s.id}')" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-xs font-bold border border-rose-200 transition">ডিলিট</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function loadAttendanceForDate(silent = false) {
+            const dt = document.getElementById('attendanceDate').value || getTodayStr();
+            draftAttendance = { ...(attendanceRecords[dt] || {}) };
+            renderAttendanceList();
+            if (!silent) showToast(`${dt} তারিখের হাজিরা লোড হয়েছে।`);
+        }
+
+        function setAttendanceStatus(studentId, status) {
+            draftAttendance[studentId] = status;
+            renderAttendanceList();
+        }
+
+        function markAllPresent() {
+            const deptFilter = document.getElementById('attendanceDeptFilter').value;
+            students.forEach(s => {
+                if (deptFilter === 'ALL' || s.dept === deptFilter) draftAttendance[s.id] = 'present';
+            });
+            renderAttendanceList();
+            showToast('সবাইকে উপস্থিত হিসেবে চিহ্নিত করা হয়েছে।');
+        }
+
+        async function saveAttendance() {
+            const dt = document.getElementById('attendanceDate').value || getTodayStr();
+            attendanceRecords[dt] = { ...draftAttendance };
+            saveLocalBackup();
+
+            const rows = Object.entries(draftAttendance)
+                .filter(([, status]) => ['present', 'absent', 'leave'].includes(status))
+                .map(([student_id, status]) => ({ att_date: dt, student_id, status }));
+
+            if (sb && rows.length > 0) {
+                const { error } = await sb.from('attendance').upsert(rows, { onConflict: 'att_date,student_id' });
+                if (error) {
+                    showToast('লোকালি সেভ হয়েছে, কিন্তু Supabase-এ ত্রুটি!');
+                } else {
+                    showToast('হাজিরা Supabase-এ সেভ করা হয়েছে!');
+                }
+            } else {
+                showToast('হাজিরা সেভ করা হয়েছে!');
+            }
+            refreshDashboardAndHome();
+        }
+
+        function renderAttendanceList() {
+            const deptFilter = document.getElementById('attendanceDeptFilter').value;
+            const tbody = document.getElementById('attendanceTableBody');
+            const filtered = students.filter(s => deptFilter === 'ALL' || s.dept === deptFilter);
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-8 text-center text-slate-500 font-semibold">এই বিভাগে কোনো শিক্ষার্থী নেই।</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(s => {
+                const st = draftAttendance[s.id] || '';
+                return `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="px-4 py-3 font-heading font-bold text-royalNavy">${s.roll}</td>
+                    <td class="px-4 py-3 font-bold text-slate-800">${s.name}</td>
+                    <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">${s.dept}</span></td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
+                            <button onclick="setAttendanceStatus('${s.id}','present')" class="att-btn px-3 py-1 rounded-lg border text-xs font-bold ${st === 'present' ? 'present-active' : 'bg-white text-emerald-700 border-emerald-300'}">উপস্থিত</button>
+                            <button onclick="setAttendanceStatus('${s.id}','absent')" class="att-btn px-3 py-1 rounded-lg border text-xs font-bold ${st === 'absent' ? 'absent-active' : 'bg-white text-rose-600 border-rose-300'}">অনুপস্থিত</button>
+                            <button onclick="setAttendanceStatus('${s.id}','leave')" class="att-btn px-3 py-1 rounded-lg border text-xs font-bold ${st === 'leave' ? 'leave-active' : 'bg-white text-amber-700 border-amber-300'}">ছুটি</button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function refreshDashboardAndHome() {
+            const total = students.length;
+            const today = getTodayStr();
+            const todayRec = attendanceRecords[today] || {};
+            let presentCount = 0, absentCount = 0;
+
+            students.forEach(s => {
+                if (todayRec[s.id] === 'present') presentCount++;
+                else if (todayRec[s.id] === 'absent') absentCount++;
+            });
+
+            const presentPct = total > 0 ? Math.round((presentCount / total) * 100) : 0;
+            const absentPct = total > 0 ? Math.round((absentCount / total) * 100) : 0;
+
+            document.getElementById('homeTotalStudents').innerText = toBn(total) + ' জন';
+            document.getElementById('homePresentToday').innerText = toBn(presentCount) + ' জন';
+            document.getElementById('studentCountSubtitle').innerText = toBn(total);
+            document.getElementById('dashTotalStudents').innerText = toBn(total) + ' জন';
+            document.getElementById('dashPresentToday').innerText = toBn(presentCount) + ' জন';
+            document.getElementById('dashAbsentToday').innerText = toBn(absentCount) + ' জন';
+
+            const circumference = 314.16;
+            document.getElementById('attendanceRingCircle').style.strokeDashoffset = circumference - (presentPct / 100) * circumference;
+            document.getElementById('dashPresentPercent').innerText = toBn(presentPct) + '%';
+            document.getElementById('dashPresentLegend').innerText = toBn(presentPct) + '%';
+            document.getElementById('dashAbsentLegend').innerText = toBn(absentPct) + '%';
+
+            const colors = ['bg-royalNavy', 'bg-emerald-600', 'bg-amber-500', 'bg-teal-500'];
+            document.getElementById('deptBreakdownContainer').innerHTML = DEPARTMENTS.map((dept, i) => {
+                const count = students.filter(s => s.dept === dept).length;
+                const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+                return `
+                    <div>
+                        <div class="flex items-center justify-between text-sm font-bold mb-1">
+                            <span class="text-slate-700">${dept}</span>
+                            <span class="text-royalNavy">${toBn(count)} জন (${toBn(pct)}%)</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="${colors[i]} h-full rounded-full transition-all duration-500" style="width: ${pct}%;"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function refreshAllViews() {
+            renderStudentsTable();
+            renderAttendanceList();
+            refreshDashboardAndHome();
+        }
+
+        function openWaqfModal() {
+            document.getElementById('waqfModal').classList.remove('hidden');
+            document.getElementById('waqfModal').classList.add('flex');
+        }
+        function closeWaqfModal() {
+            document.getElementById('waqfModal').classList.add('hidden');
+            document.getElementById('waqfModal').classList.remove('flex');
+        }
+        function setShareCount(n) {
+            document.getElementById('shareCount').value = n;
+            document.querySelectorAll('.share-chip').forEach(btn => btn.classList.toggle('active', btn.innerText.trim() === toBn(n) + ' টি'));
+            updateWaqfTotal();
+        }
+        function adjustShare(delta) {
+            const input = document.getElementById('shareCount');
+            input.value = Math.min(860, Math.max(1, (parseInt(input.value) || 1) + delta));
+            document.querySelectorAll('.share-chip').forEach(b => b.classList.remove('active'));
+            updateWaqfTotal();
+        }
+        function updateWaqfTotal() {
+            const input = document.getElementById('shareCount');
+            let count = parseInt(input.value);
+            if (isNaN(count) || count < 1) count = 1;
+            if (count > 860) { count = 860; input.value = 860; }
+            document.getElementById('waqfTotalDisplay').innerText = toBn((count * 10000).toLocaleString('en-IN')) + ' ৳';
+        }
+        function copyBookingSummary() {
+            const count = parseInt(document.getElementById('shareCount').value) || 1;
+            const total = toBn((count * 10000).toLocaleString('en-IN'));
+            copyText(`আসসালামু আলাইকুম, আমি আল-মারকাযুল ইসলামী আস-সালাফী কমপ্লেক্সে ${toBn(count)} টি ওয়াকফ শেয়ার (মোট ${total} ৳) নিতে আগ্রহী।`, 'বুকিং তথ্য কপি করা হয়েছে!');
+        }
+
+        window.addEventListener('DOMContentLoaded', initData);
+    </script>
+</body>
+</html>
